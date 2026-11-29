@@ -24,6 +24,7 @@ bgfx_compile_shaders(
 add_executable(demos
     src/graphics.cpp
     src/demos.cpp
+    src/demo_boids.cpp
     src/demo_empty.cpp
     src/demo_curves.cpp
     src/demo_picking.cpp

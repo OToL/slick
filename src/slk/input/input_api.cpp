@@ -17,7 +17,7 @@ struct MouseState {
     static constexpr u8 HAS_PREV_POSITION = 1 << 1;
 
     Vector2f m_prev_position;
-    Vector2f m_curr_postion;
+    Vector2f m_curr_position;
     EMouseButtonBits m_prev_buttons_state;
     EMouseButtonBits m_curr_buttons_state;
     Vector2f m_scroll;
@@ -42,7 +42,7 @@ struct KeyboardState {
         return std::to_underlying(key) % 8;
     }
 
-    u8 curr_key_states[VKEY_SIZE_BYTE];
+    u8 m_curr_key_states[VKEY_SIZE_BYTE];
 };
 
 constexpr size_t inputEventSize(EInputEventType type) {
@@ -177,7 +177,8 @@ namespace {
     void processEvents(InputApi::State& state) {
         GestureState& gesture_state = state.m_gesture_state;
 
-        u8 keyboard_modifiers[KB_MODIFIERS_COUNT] = {};
+        // net press count per modifier over this frame's events: > 0 pressed, < 0 released
+        i8 keyboard_modifiers[KB_MODIFIERS_COUNT] = {};
         u8 max_point_count = 0;
 
         MouseState& mouse_state = state.m_mouse_state;
@@ -198,7 +199,7 @@ namespace {
                 }
                 case EInputEventType::MOUSE_MOVE: {
                     MouseEvent const& spec_evt = static_cast<MouseEvent const&>(evt);
-                    mouse_state.m_curr_postion = spec_evt.m_postion;
+                    mouse_state.m_curr_position = spec_evt.m_position;
                     mouse_state.m_data_state |= MouseState::HAS_POSITION;
 
                     break;
@@ -219,13 +220,13 @@ namespace {
                         u8 const byte_offset = KeyboardState::getVKeyByteOffset(spec_evt.m_vkey);
 
                         assert(byte_idx < KeyboardState::VKEY_SIZE_BYTE);
-                        keyboard_state.curr_key_states[byte_idx] |= 1U << byte_offset;
+                        keyboard_state.m_curr_key_states[byte_idx] |= 1U << byte_offset;
                     } else if (evt.m_type == EInputEventType::KEYBOARD_KEY_UP) {
                         u32 const byte_idx = KeyboardState::getVKeyByteIndex(spec_evt.m_vkey);
                         u8 const byte_offset = KeyboardState::getVKeyByteOffset(spec_evt.m_vkey);
                         assert(byte_idx < KeyboardState::VKEY_SIZE_BYTE);
 
-                        keyboard_state.curr_key_states[byte_idx] &= ~(1U << byte_offset);
+                        keyboard_state.m_curr_key_states[byte_idx] &= ~(1U << byte_offset);
                         modifier_val = -1;
                     } else {
                         assert(false);
@@ -312,7 +313,7 @@ void InputApi::update() {
     MouseState& mouse_state = m_state->m_mouse_state;
     if (mouse_state.m_data_state & MouseState::HAS_POSITION) {
         mouse_state.m_data_state |= MouseState::HAS_PREV_POSITION;
-        mouse_state.m_prev_position = mouse_state.m_curr_postion;
+        mouse_state.m_prev_position = mouse_state.m_curr_position;
     }
     mouse_state.m_prev_buttons_state = mouse_state.m_curr_buttons_state;
     mouse_state.m_scroll = Vector2f::ZERO();
@@ -328,13 +329,13 @@ EMouseButtonBits InputApi::mouseButtonsDown() const {
 }
 
 Vector2f InputApi::mousePosition() const {
-    return m_state->m_mouse_state.m_curr_postion;
+    return m_state->m_mouse_state.m_curr_position;
 }
 
 Vector2f InputApi::mouseMovement() const {
     MouseState& mouse_state = m_state->m_mouse_state;
     if (mouse_state.m_data_state & MouseState::HAS_PREV_POSITION)
-        return mouse_state.m_curr_postion - mouse_state.m_prev_position;
+        return mouse_state.m_curr_position - mouse_state.m_prev_position;
 
     return {};
 }
@@ -378,7 +379,7 @@ b8 InputApi::isKeyboardKeyDown(EKeyboardVKey key_code) const {
     u8 const byte_offset = KeyboardState::getVKeyByteOffset(key_code);
     assert(byte_idx < KeyboardState::VKEY_SIZE_BYTE);
 
-    return 0 != (m_state->m_keyboard_state.curr_key_states[byte_idx] & (1U << byte_offset));
+    return 0 != (m_state->m_keyboard_state.m_curr_key_states[byte_idx] & (1U << byte_offset));
 }
 
 void InputApi::forwardEvent(InputEvent const& evt) {

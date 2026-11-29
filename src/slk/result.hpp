@@ -6,19 +6,17 @@ import std;
 
 namespace slk {
 
-enum class ErrorCode : u8 {
+enum class [[nodiscard]] Status : u8 {
+    OK,
     NOT_FOUND,
     OUT_OF_MEMORY,
 };
 
-// note: no warning on discard, mark returning functions [[nodiscard]]
+// for functions that also return a value; mark them [[nodiscard]] and fail through slk::fail
 template<typename T>
-using Result = std::expected<T, ErrorCode>;
+using Result = std::expected<T, Status>;
 
-using Status sb_warn_unused = Result<void>;
-
-sb_force_inline constexpr std::unexpected<ErrorCode> fail(ErrorCode code) { return std::unexpected(code); }
-consteval Status ok() { return {}; }
+// single entry point for every failure: put a breakpoint here to catch them all
+[[gnu::cold]] std::unexpected<Status> fail(Status status);
 
 } // namespace slk
-

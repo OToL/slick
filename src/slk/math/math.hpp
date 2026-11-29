@@ -1,6 +1,7 @@
 #pragma once
 
 #include <slk/core.hpp>
+#include "fwd.hpp"
 
 //
 // Conventions ...
@@ -8,24 +9,12 @@
 // - Right to left composition (M2.M1.v): API and literature using column major layout for matrix are using this composition order
 // - Column vector
 // - Left Handedness: In terms of camera/projection it means +Z is along the view vector
+// - Union type punning: vectors/matrices expose several views of the same scalars (e.g. m_x.. <-> m_values[]) through unions.
+//   This is undefined behavior in standard C++ but explicitly supported by clang/GCC; constant evaluation enforces the standard
+//   rule, hence the `if consteval` paths. Packed layouts are verified in math.cpp.
 //
 
 namespace slk {
-
-template <typename T>
-struct Vector2;
-template <typename T>
-struct Vector3;
-template <typename T>
-struct Vector4;
-template <typename T>
-struct AABB2;
-template <typename T>
-struct Matrix2;
-template <typename T>
-struct Matrix3;
-template <typename T>
-struct Matrix4;
 
 // Parameter passing: by value up to 16 bytes (fits in registers), const& above
 template<typename T>
@@ -52,6 +41,13 @@ enum class EHandedness : u8
     DEFAULT = LEFT
 };
 
+// Depth range of the NDC cube targeted by a projection matrix
+enum class ENdcDepth : u8
+{
+    ZERO_TO_ONE,      // Direct3D, Vulkan, Metal
+    MINUS_ONE_TO_ONE, // OpenGL (a.k.a. homogeneous depth)
+};
+
 enum class EProjection : u8
 {
     PERSPECTIVE,
@@ -59,16 +55,16 @@ enum class EProjection : u8
 };
 
 struct PerspectiveProjectionParams {
-    float m_fovy;
-    float m_aspect; // width/height ratio
+    f32 m_fovy;
+    f32 m_aspect; // width/height ratio
 };
 
 struct OrthoProjectionParams {
-    float m_left;
-    float m_right;
-    float m_top;
-    float m_bottom;
-    float m_offset;
+    f32 m_left;
+    f32 m_right;
+    f32 m_top;
+    f32 m_bottom;
+    f32 m_offset;
 };
 
 } // namespace slk

@@ -11,8 +11,10 @@ Vector2f screenPosToNdc(Vector2f screen_pos, Vector2f screen_dimension)
     };
 }
 
-Matrix4f makeOrthoProjectionMatrix(OrthoProjectionParams const& params, f32 znear, f32 zfar, bool homogeneous_ndc,
-                               EHandedness handedness) {
+Matrix4f makeOrthoProjectionMatrix(OrthoProjectionParams const& params, f32 znear, f32 zfar, ENdcDepth ndc_depth,
+                                   EHandedness handedness) {
+    b8 const homogeneous_ndc = ndc_depth == ENdcDepth::MINUS_ONE_TO_ONE;
+
     const f32 aa = 2.0f / (params.m_right - params.m_left);
     const f32 bb = 2.0f / (params.m_top - params.m_bottom);
     const f32 cc = (homogeneous_ndc ? 2.0f : 1.0f) / (zfar - znear);
@@ -46,11 +48,14 @@ Matrix4f makeLookAtMatrix(Vector3f eye, Vector3f at, Vector3f ref_up, EHandednes
     };
 }
 
-Matrix4f make_perspective_projection_xywh(f32 x, f32 y, f32 width, f32 height, f32 znear, f32 zfar, bool homogeneousNdc, EHandedness handedness)
+static Matrix4f makePerspectiveProjectionMatrixXywh(f32 x, f32 y, f32 width, f32 height, f32 znear, f32 zfar, ENdcDepth ndc_depth,
+                                                    EHandedness handedness)
 {
+    b8 const homogeneous_ndc = ndc_depth == ENdcDepth::MINUS_ONE_TO_ONE;
+
     const f32 diff = zfar-znear;
-    const f32 aa = homogeneousNdc ? (     zfar+znear)/diff : zfar/diff;
-    const f32 bb = homogeneousNdc ? (2.0f*zfar*znear)/diff : znear*aa;
+    const f32 aa = homogeneous_ndc ? (     zfar+znear)/diff : zfar/diff;
+    const f32 bb = homogeneous_ndc ? (2.0f*zfar*znear)/diff : znear*aa;
 
     return {
         width,
@@ -75,11 +80,12 @@ Matrix4f make_perspective_projection_xywh(f32 x, f32 y, f32 width, f32 height, f
     };
 }
 
-Matrix4f makePerspectiveProjectionMatrix(PerspectiveProjectionParams const& params, f32 znear, f32 zfar, bool homogeneousNdc, EHandedness handedness)
+Matrix4f makePerspectiveProjectionMatrix(PerspectiveProjectionParams const& params, f32 znear, f32 zfar, ENdcDepth ndc_depth,
+                                         EHandedness handedness)
 {
     const f32 height = 1.0f/std::tan(params.m_fovy*0.5f);
     const f32 width  = height * 1.0f/params.m_aspect;
-    return make_perspective_projection_xywh(0.0f, 0.0f, width, height, znear, zfar, homogeneousNdc, handedness);
+    return makePerspectiveProjectionMatrixXywh(0.0f, 0.0f, width, height, znear, zfar, ndc_depth, handedness);
 }
 
 } // namespace slk

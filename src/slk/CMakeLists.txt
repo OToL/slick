@@ -2,8 +2,10 @@ add_library(slk
     color.cpp
     camera.cpp
     api.cpp
+    result.cpp
     input/input_api.cpp
     math/curves.cpp
+    math/math.cpp
     math/math_graphics.cpp
     math/intersection.cpp)
 

@@ -20,8 +20,13 @@ struct ColorU32;
 struct GridHdlImpl;
 using GridHdl = GridHdlImpl*;
 
+enum class EGridDisplay : slk::u8 {
+    STANDARD,
+    DEBUG_VISUALIZATION,
+};
+
 GridHdl createGrid();
 void destroyGrid(GridHdl grid);
-void renderGrid(GridHdl grid, slk::ColorU32 thin_color, slk::ColorU32 thick_color, bool debug_visualize);
+void renderGrid(GridHdl grid, slk::ColorU32 thin_color, slk::ColorU32 thick_color, EGridDisplay display);
 
 bgfx::ShaderHandle loadShader(const char* file_name);

@@ -44,7 +44,7 @@ struct [[nodiscard]] Camera {
     // projections
     void setPerspectiveProjection(PerspectiveProjectionParams const& params, f32 znear, f32 zfar);
     void setOrthoProjection(OrthoProjectionParams const& params, f32 znear, f32 zfar);
-    Matrix4f projectionMatrix(EHandedness hand, bool homogeneous_ndc) const;
+    Matrix4f projectionMatrix(ENdcDepth ndc_depth, EHandedness handedness) const;
 
     Matrix3f m_orientation;
     Vector3f m_pos;

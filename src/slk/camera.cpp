@@ -130,13 +130,13 @@ void Camera::setOrthoProjection(OrthoProjectionParams const& params, f32 znear, 
     m_ortho = params;
 }
 
-Matrix4f Camera::projectionMatrix(EHandedness hand, bool homogeneous_ndc) const {
+Matrix4f Camera::projectionMatrix(ENdcDepth ndc_depth, EHandedness handedness) const {
 
     if (m_projection == EProjection::ORTHO) {
-        return makeOrthoProjectionMatrix(m_ortho, m_znear, m_zfar, homogeneous_ndc, hand);
+        return makeOrthoProjectionMatrix(m_ortho, m_znear, m_zfar, ndc_depth, handedness);
     }
     else {
-        return makePerspectiveProjectionMatrix(m_perspective, m_znear, m_zfar, homogeneous_ndc, hand);
+        return makePerspectiveProjectionMatrix(m_perspective, m_znear, m_zfar, ndc_depth, handedness);
     }
 }
 

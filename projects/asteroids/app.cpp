@@ -20,6 +20,7 @@
 
 #include <bgfx/bgfx.h>
 #include <bgfx_utils/debugdraw/debugdraw.h>
+#include <bgfx_utils/conversion.h>
 
 #include <chrono>
 #include <vector>
@@ -466,7 +467,7 @@ void appUpdate() {
     // orthographic projection mapping the world (in pixels, y up) to the whole window
     slk::Matrix4f const proj = slk::makeOrthoProjectionMatrix(
         slk::OrthoProjectionParams{.m_left = 0.f, .m_right = WORLD_WIDTH, .m_top = WORLD_HEIGHT, .m_bottom = 0.f, .m_offset = 0.f}, -1.f, 1.f,
-        bgfx::getCaps()->homogeneousDepth, slk::EHandedness::DEFAULT);
+        bgfx_utils::toSlkNdcDepth(*bgfx::getCaps()), slk::EHandedness::DEFAULT);
 
     bgfx::setViewClear(MAIN_VIEW_ID, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, CLEAR_COLOR, 1.0f, 0);
     bgfx::setViewRect(MAIN_VIEW_ID, 0, 0, sapp_width(), sapp_height());

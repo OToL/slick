@@ -15,20 +15,19 @@ template <typename TApi>
 concept RegistryApiType =  requires { TApi::API_SLOT; };
 
 namespace details {
-    ApiRegistry& apiRegistryInternal();
+    // accessed directly (no function call) so api<T>() stays cheap in every build
+    extern ApiRegistry g_api_registry;
 }
-
-ApiRegistry const& apiRegistry();
 
 template<RegistryApiType TApi>
 TApi* tryApi() {
-    return details::apiRegistryInternal().*TApi::API_SLOT;
+    return details::g_api_registry.*TApi::API_SLOT;
 }
 
 template<RegistryApiType TApi>
 TApi& api() {
 
-    ApiRegistry const& reg = details::apiRegistryInternal();
+    ApiRegistry const& reg = details::g_api_registry;
     assert(reg.*TApi::API_SLOT);
 
     return *(reg.*TApi::API_SLOT);
@@ -37,7 +36,7 @@ TApi& api() {
 template<RegistryApiType TApi>
 TApi* registerApi(TApi* api_inst) {
 
-    ApiRegistry& reg = details::apiRegistryInternal();
+    ApiRegistry& reg = details::g_api_registry;
     TApi* const prev_api = reg.*TApi::API_SLOT;
 
     reg.*TApi::API_SLOT = api_inst;

@@ -40,8 +40,8 @@ struct MouseEvent : InputEvent {
 
     union {
         // MOUSE_MOVE
-        Vector2f m_postion;
-        // MOUVE_SCROLL
+        Vector2f m_position;
+        // MOUSE_SCROLL
         Vector2f m_scroll;
         // MOUSE_BUTTON_UP/DOWN
         EMouseButton m_button;

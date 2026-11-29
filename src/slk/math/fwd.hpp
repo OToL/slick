@@ -1,6 +1,6 @@
+#pragma once
 
 #include <slk/core.hpp>
-#pragma once
 
 namespace slk {
 

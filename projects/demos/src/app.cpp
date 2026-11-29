@@ -1,6 +1,7 @@
 #include "graphics.hpp"
 #include "demos.hpp"
 #include "demo_empty.hpp"
+#include "demo_boids.hpp"
 #include "demo_curves.hpp"
 #include "app.hpp"
 
@@ -259,9 +260,10 @@ void updateCamera(AppState& app_state, slk::Camera& cam, slk::InputApi const& in
                 if (!g_app_state.m_orbitting) {
                     slk::Plane const plane = {.m_normal = slk::Vector3f::UNIT_Y(), .m_dist = 0.f};
 
-                    if (auto const res = slk::intersect(ray, plane)) {
+                    slk::RayHit hit;
+                    if (slk::intersect(ray, plane, hit)) {
                         g_app_state.m_orbitting = true;
-                        g_app_state.m_orbit_pivot = *res;
+                        g_app_state.m_orbit_pivot = hit.m_point;
                     }
                 }
             }
@@ -278,7 +280,7 @@ void updateCamera(AppState& app_state, slk::Camera& cam, slk::InputApi const& in
                 DebugDrawEncoder dde;
                 dde.begin(0);
                 dde.setColor(slk::ColorU32::RED().abgr());
-                dde.draw(bx::Sphere{.center = bgfx_utils::toBx(g_app_state.m_orbit_pivot),
+                dde.draw(bx::Sphere{.center = bgfx_utils::toBxVec3(g_app_state.m_orbit_pivot),
                                     .radius = .1f});
                 dde.end();
             }
@@ -321,7 +323,7 @@ void appInitialize() {
     bgfx_init.platformData.nwh = appGetWindowHdl();
 
     bgfx::init(bgfx_init);
-    // bgfx::setDebug(BGFX_DEBUG_STATS);
+    bgfx::setDebug(BGFX_DEBUG_TEXT);
 
     g_app_state.m_grid_hdl = createGrid();
     assert(g_app_state.m_grid_hdl);
@@ -338,8 +340,8 @@ void appInitialize() {
     g_app_state.m_last_frame_time_point = std::chrono::high_resolution_clock::now();
     g_app_state.m_last_frame_time_ms = 0.f;
 
-    g_app_state.m_demos.initialize({emptyDemo(), curvesDemo()});
-    g_app_state.m_demos.setCurrent(EMPTY_DEMO_ID);
+    g_app_state.m_demos.initialize({emptyDemo(), curvesDemo(), boidsDemo()});
+    g_app_state.m_demos.setCurrent(/* EMPTY_DEMO_ID */ BOIDS_DEMO_ID);
 
     g_app_state.m_inputApi.initialize();
     slk::registerApi(&g_app_state.m_inputApi);
@@ -377,7 +379,7 @@ void appUpdate() {
         return;
     }
 
-    slk::Matrix4f const proj = g_app_state.m_camera.projectionMatrix(slk::EHandedness::DEFAULT, bgfx::getCaps()->homogeneousDepth);
+    slk::Matrix4f const proj = g_app_state.m_camera.projectionMatrix(bgfx_utils::toSlkNdcDepth(*bgfx::getCaps()), slk::EHandedness::DEFAULT);
     slk::Matrix4f const view = g_app_state.m_camera.viewMatrix();
 
     bgfx::setViewClear(0, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, 0xDDDDDDFF, 1.0f, 0);
@@ -393,7 +395,7 @@ void appUpdate() {
 
     g_app_state.m_demos.draw3d(g_app_state.m_last_frame_time_ms, g_app_state.m_camera);
 
-    renderGrid(g_app_state.m_grid_hdl, THIN_COLOR, THICK_COLOR, true);
+    renderGrid(g_app_state.m_grid_hdl, THIN_COLOR, THICK_COLOR, EGridDisplay::DEBUG_VISUALIZATION);
 
     g_app_state.m_demos.draw2d(g_app_state.m_last_frame_time_ms);
 
@@ -560,7 +562,7 @@ void appNotifyEvent(const sapp_event* evt) {
         case SAPP_EVENTTYPE_MOUSE_MOVE: {
             slk::MouseEvent slk_event;
             slk_event.m_type = slk::EInputEventType::MOUSE_MOVE;
-            slk_event.m_postion = slk::Vector2f{evt->mouse_x, evt->mouse_y};
+            slk_event.m_position =slk::Vector2f{evt->mouse_x, evt->mouse_y};
 
             slk::inputApi().forwardEvent(slk_event);
 

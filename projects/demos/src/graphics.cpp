@@ -76,7 +76,7 @@ void destroyGrid(GridHdl grid) {
     free(grid);
 }
 
-void renderGrid(GridHdl grid, slk::ColorU32 thin_color, slk::ColorU32 thick_color, bool debug_visualize) {
+void renderGrid(GridHdl grid, slk::ColorU32 thin_color, slk::ColorU32 thick_color, EGridDisplay display) {
     assert(grid);
 
     const float bgfx_thin_color[4] = {thin_color.r() / 255.f, thin_color.g() / 255.f, thin_color.b() / 255.f, thin_color.a() / 255.0f};
@@ -86,7 +86,7 @@ void renderGrid(GridHdl grid, slk::ColorU32 thin_color, slk::ColorU32 thick_colo
     const float grid_scalar_params[4] = {
         2000.f, // grid half size
         1.f, // cell size
-        debug_visualize?1.f:0.f, // dbg viz
+        display == EGridDisplay::DEBUG_VISUALIZATION ? 1.f : 0.f, // dbg viz
         0.f, // fade mode
     };
 
