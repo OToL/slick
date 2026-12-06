@@ -1,7 +1,7 @@
 #pragma once
 
 #include <slk/math/vector3.hpp>
-#include <slk/math/ray3.hpp>
+#include <slk/math/primitives.hpp>
 #include <slk/math/math.hpp>
 #include <slk/math/matrix3.hpp>
 #include <slk/math/fwd.hpp>

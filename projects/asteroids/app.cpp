@@ -4,7 +4,7 @@
 #include "projectile.hpp"
 #include "ennemy.hpp"
 
-#include <slk/core.hpp>
+#include <slk/base.hpp>
 #include <slk/color.hpp>
 #include <slk/math/math.hpp>
 #include <slk/math/matrix2.hpp>

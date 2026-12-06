@@ -1,10 +1,9 @@
 #pragma once
 
-#include <slk/core.hpp>
+#include <slk/base.hpp>
+#include <slk/diagnostics.hpp>
 #include "math.hpp"
 #include "vector2.hpp"
-
-#include <assert.h>
 
 import std;
 
@@ -109,7 +108,7 @@ struct [[nodiscard]] Matrix2 {
 
     constexpr Matrix2& inverse() requires std::floating_point<T> {
         const ScalarType det = determinant();
-        assert(det != 0 && "inverting a singular matrix");
+        sb_assert(det != 0, "inverting a singular matrix");
         const ScalarType inv_det = ScalarType(1)/det;
 
         const ScalarType tmp = m_00;

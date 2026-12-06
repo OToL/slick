@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core.hpp"
+#include "base.hpp"
 #include <slk/std/bit.hpp>
 
 #include <rapidhash/rapidhash.h>

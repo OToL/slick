@@ -4,7 +4,10 @@
 #include <slk/math/constants.hpp>
 #include <slk/math/vector3.hpp>
 #include <slk/math/aabb2.hpp>
+#include <slk/math/rand.hpp>
+#include <slk/math/primitives.hpp>
 #include <slk/color.hpp>
+#include <slk/core_api.hpp>
 
 #include <bgfx_utils/imgui/imgui.h>
 #include <bgfx_utils/conversion.h>
@@ -41,11 +44,7 @@ void initBoids(DemoState& state) {
     FleetParams const& params = state.m_fleet_params;
     state.m_boids.resize(state.m_fleet_params.m_boid_cnt);
 
-    std::mt19937 gen(42);
-    std::uniform_real_distribution<slk::f32> spawn_dist(0.f, 1.f);
-    std::uniform_real_distribution<slk::f32> spawn_angle(0.f, 2.f * slk::PI_F32);
-    std::uniform_real_distribution<slk::f32> spawn_dir(0.f, 2.f * slk::PI_F32);
-    std::uniform_real_distribution<slk::f32> spawn_vel(params.m_speed_range.m_x, params.m_speed_range.m_y);
+    slk::RandGen& rnd = slk::coreApi().rand();
     slk::u32 constexpr PLACEMENT_TRY_CNT = 5;
 
     size_t processed_cnt = 0;
@@ -54,10 +53,8 @@ void initBoids(DemoState& state) {
         slk::b8 is_valid_spawn = false;
 
         while ((try_cnt < PLACEMENT_TRY_CNT) && !is_valid_spawn) {
-            const slk::f32 pos_angle = spawn_angle(gen);
-            const slk::f32 pos_dist = std::sqrt(spawn_dist(gen)) * params.m_init_spawn_range;
-
-            boid.m_pos = slk::Vector3f{std::cos(pos_angle), 0.f, std::sin(pos_angle)} * pos_dist;
+            auto const dist = genRandPointInCircle(rnd, slk::Circle{.m_center = {}, .m_radius = params.m_init_spawn_range});
+            boid.m_pos = slk::Vector3f{dist.m_x, 0.f, dist.m_y}; 
             boid.m_pos.m_y = 1.f;
 
             is_valid_spawn = true;
@@ -72,8 +69,9 @@ void initBoids(DemoState& state) {
         }
         // assert(is_valid_spawn);
 
-        const slk::f32 dir_angle = spawn_dir(gen);
-        boid.m_velocity = slk::Vector3f{std::cos(dir_angle), 0.f, std::sin(dir_angle)} * spawn_vel(gen);
+
+        auto const dist = slk::genRandPointInRing(rnd, slk::Circle{.m_center = {}, .m_radius = params.m_speed_range.m_y}, params.m_speed_range.m_x);
+        boid.m_velocity = slk::Vector3f{dist.m_x, 0.f, dist.m_y};
 
         ++processed_cnt;
     }

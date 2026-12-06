@@ -1,10 +1,9 @@
 #pragma once
 
-#include <slk/core.hpp>
+#include <slk/base.hpp>
+#include <slk/diagnostics.hpp>
 #include "math.hpp"
 #include "vector3.hpp"
-
-#include <assert.h>
 
 import std;
 
@@ -146,7 +145,7 @@ struct [[nodiscard]] Matrix3 {
 		const ScalarType _m22 = m_values[8];
 
 		const ScalarType det = determinant();
-		assert(det != 0 && "inverting a singular matrix");
+		sb_assert(det != 0, "inverting a singular matrix");
 		const ScalarType invDet = ScalarType(1)/det;
 
 		m_values[0] = +(_m11*_m22 - _m21*_m12) * invDet;

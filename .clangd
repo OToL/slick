@@ -1,4 +1,8 @@
 CompileFlags:
    CompilationDatabase: _build/darwin-debug
    Add: [-Wno-unused-macros]
-   Remove: [-fmodules-ts, -fmodule-mapper=*, -fdeps-format=*]  
+   Remove: [-fmodules-ts, -fmodule-mapper=*, -fdeps-format=*]
+
+Diagnostics:
+   # clangd doesn't carry `import std;` from an included header into the .cpp (the compiler does)
+   Suppress: [module_unimported_use]

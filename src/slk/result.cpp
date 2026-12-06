@@ -1,13 +1,13 @@
 #include "result.hpp"
 
-#include <cassert>
+#include "diagnostics.hpp"
 
 import std;
 
 namespace slk {
 
 std::unexpected<Status> fail(Status status) {
-    assert(status != Status::OK);
+    sb_warn(status != Status::OK, "Invalid unexpected Status");
     return std::unexpected(status);
 }
 

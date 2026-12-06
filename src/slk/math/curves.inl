@@ -1,12 +1,12 @@
 #pragma once
 
-#include <slk/core.hpp>
+#include "curves.hpp"
+
+#include <slk/base.hpp>
 #include <slk/std/span.hpp>
 #include "matrix3.hpp"
 #include "matrix4.hpp"
 #include "utils.hpp"
-
-#include <cassert>
 
 import std;
 
@@ -153,7 +153,7 @@ sb_inline_constexpr T evaluateCardinalCurve(std::span<T const, 4> points, f32 te
 template <typename T>
 sb_inline_constexpr T evaluateBezierSpline(std::span<T const> ctrl_points, u32 degree, f32 time) {
     SplineLayout const layout = computeBezierSplineLayoutFromPoints(degree, static_cast<u32>(ctrl_points.size()));
-    assert(layout.m_section_cnt > 0 && "not enough control points for this degree");
+    sb_assert(layout.m_section_cnt > 0, "not enough control points for this degree");
 
     SplineTime const spline_time = splitSplineTime(time, layout.m_section_cnt);
     return evaluateBezierCurve<T>(ctrl_points.subspan(degree * spline_time.m_section, degree + 1), spline_time.m_local_time);
@@ -161,10 +161,10 @@ sb_inline_constexpr T evaluateBezierSpline(std::span<T const> ctrl_points, u32 d
 
 template <typename T>
 sb_inline_constexpr T evaluateBezierSpline(std::span<T const> ctrl_points, std::span<f32 const> weights, u32 degree, f32 time) {
-    assert(ctrl_points.size() == weights.size());
+    sb_assert(ctrl_points.size() == weights.size());
 
     SplineLayout const layout = computeBezierSplineLayoutFromPoints(degree, static_cast<u32>(ctrl_points.size()));
-    assert(layout.m_section_cnt > 0 && "not enough control points for this degree");
+    sb_assert(layout.m_section_cnt > 0, "not enough control points for this degree");
 
     SplineTime const spline_time = splitSplineTime(time, layout.m_section_cnt);
     u32 const offset = degree * spline_time.m_section;
@@ -174,7 +174,7 @@ sb_inline_constexpr T evaluateBezierSpline(std::span<T const> ctrl_points, std::
 template <typename T>
 sb_inline_constexpr T evaluateQuadraticBezierSpline(std::span<T const> ctrl_points, f32 time) {
     SplineLayout const layout = computeBezierSplineLayoutFromPoints(2, static_cast<u32>(ctrl_points.size()));
-    assert(layout.m_section_cnt > 0 && "a quadratic Bezier spline needs at least 3 control points");
+    sb_assert(layout.m_section_cnt > 0, "a quadratic Bezier spline needs at least 3 control points");
 
     SplineTime const spline_time = splitSplineTime(time, layout.m_section_cnt);
     return evaluateQuadraticBezierCurve<T>(makeFixSubSpan<3>(ctrl_points, 2 * spline_time.m_section), spline_time.m_local_time);
@@ -182,10 +182,10 @@ sb_inline_constexpr T evaluateQuadraticBezierSpline(std::span<T const> ctrl_poin
 
 template <typename T>
 sb_inline_constexpr T evaluateQuadraticBezierSpline(std::span<T const> ctrl_points, std::span<f32 const> weights, f32 time) {
-    assert(ctrl_points.size() == weights.size());
+    sb_assert(ctrl_points.size() == weights.size());
 
     SplineLayout const layout = computeBezierSplineLayoutFromPoints(2, static_cast<u32>(ctrl_points.size()));
-    assert(layout.m_section_cnt > 0 && "a quadratic Bezier spline needs at least 3 control points");
+    sb_assert(layout.m_section_cnt > 0, "a quadratic Bezier spline needs at least 3 control points");
 
     SplineTime const spline_time = splitSplineTime(time, layout.m_section_cnt);
     u32 const offset = 2 * spline_time.m_section;
@@ -195,7 +195,7 @@ sb_inline_constexpr T evaluateQuadraticBezierSpline(std::span<T const> ctrl_poin
 template <typename T>
 sb_inline_constexpr T evaluateCubicBezierSpline(std::span<T const> ctrl_points, f32 time) {
     SplineLayout const layout = computeBezierSplineLayoutFromPoints(3, static_cast<u32>(ctrl_points.size()));
-    assert(layout.m_section_cnt > 0 && "a cubic Bezier spline needs at least 4 control points");
+    sb_assert(layout.m_section_cnt > 0, "a cubic Bezier spline needs at least 4 control points");
 
     SplineTime const spline_time = splitSplineTime(time, layout.m_section_cnt);
     return evaluateCubicBezierCurve<T>(makeFixSubSpan<4>(ctrl_points, 3 * spline_time.m_section), spline_time.m_local_time);
@@ -203,10 +203,10 @@ sb_inline_constexpr T evaluateCubicBezierSpline(std::span<T const> ctrl_points, 
 
 template <typename T>
 sb_inline_constexpr T evaluateHermiteSpline(std::span<T const> points, std::span<T const> tangents, f32 time) {
-    assert(points.size() == tangents.size());
+    sb_assert(points.size() == tangents.size());
 
     SplineLayout const layout = computeHermiteSplineLayoutFromPoints(static_cast<u32>(points.size()));
-    assert(layout.m_section_cnt > 0 && "a Hermite spline needs at least 2 points");
+    sb_assert(layout.m_section_cnt > 0, "a Hermite spline needs at least 2 points");
 
     SplineTime const spline_time = splitSplineTime(time, layout.m_section_cnt);
     return evaluateHermiteCurve<T>(makeFixSubSpan<2>(points, spline_time.m_section), makeFixSubSpan<2>(tangents, spline_time.m_section),
@@ -216,7 +216,7 @@ sb_inline_constexpr T evaluateHermiteSpline(std::span<T const> points, std::span
 template <typename T>
 sb_inline_constexpr T evaluateHermiteSpline(std::span<HermiteKey<T> const> keys, f32 time) {
     SplineLayout const layout = computeHermiteSplineLayoutFromPoints(static_cast<u32>(keys.size()));
-    assert(layout.m_section_cnt > 0 && "a Hermite spline needs at least 2 keys");
+    sb_assert(layout.m_section_cnt > 0, "a Hermite spline needs at least 2 keys");
 
     SplineTime const spline_time = splitSplineTime(time, layout.m_section_cnt);
     return evaluateHermiteCurve<T>(makeFixSubSpan<2>(keys, spline_time.m_section), spline_time.m_local_time);
@@ -225,7 +225,7 @@ sb_inline_constexpr T evaluateHermiteSpline(std::span<HermiteKey<T> const> keys,
 template <typename T>
 sb_inline_constexpr T evaluateCardinalSpline(std::span<T const> points, f32 tension, ESplineEnds ends, f32 time) {
     SplineLayout const layout = computeCardinalSplineLayoutFromPoints(static_cast<u32>(points.size()), ends);
-    assert(layout.m_section_cnt > 0 && "a cardinal spline needs at least 4 control points");
+    sb_assert(layout.m_section_cnt > 0, "a cardinal spline needs at least 4 control points");
 
     SplineTime const spline_time = splitSplineTime(time, layout.m_section_cnt);
 
@@ -247,10 +247,10 @@ sb_inline_constexpr T evaluateCardinalSpline(std::span<T const> points, f32 tens
 
 template <typename T>
 sb_inline_constexpr void convertHermiteSplineToBezier(std::span<T const> points, std::span<T const> tangents, std::span<T> bezier_points) {
-    assert(points.size() >= 2 && points.size() == tangents.size());
+    sb_assert(points.size() >= 2 && points.size() == tangents.size());
 
     u32 const hermite_point_cnt = static_cast<u32>(points.size());
-    assert(bezier_points.size() >= computeBezierSplineLayoutFromSections(3, hermite_point_cnt - 1).m_point_cnt);
+    sb_assert(bezier_points.size() >= computeBezierSplineLayoutFromSections(3, hermite_point_cnt - 1).m_point_cnt);
 
     for (u32 idx = 0; idx != (hermite_point_cnt - 1); idx++) {
         T* const curr_bezier_points = bezier_points.data() + 3 * idx;
@@ -264,10 +264,10 @@ sb_inline_constexpr void convertHermiteSplineToBezier(std::span<T const> points,
 
 template <typename T>
 sb_inline_constexpr void convertHermiteSplineToBezier(std::span<HermiteKey<T> const> keys, std::span<T> bezier_points) {
-    assert(keys.size() >= 2);
+    sb_assert(keys.size() >= 2);
 
     u32 const hermite_point_cnt = static_cast<u32>(keys.size());
-    assert(bezier_points.size() >= computeBezierSplineLayoutFromSections(3, hermite_point_cnt - 1).m_point_cnt);
+    sb_assert(bezier_points.size() >= computeBezierSplineLayoutFromSections(3, hermite_point_cnt - 1).m_point_cnt);
 
     for (u32 idx = 0; idx != (hermite_point_cnt - 1); idx++) {
         T* const curr_bezier_points = bezier_points.data() + 3 * idx;
@@ -283,10 +283,10 @@ template <typename T>
 sb_inline_constexpr void convertCardinalSplineToHermite(std::span<T const> points, std::span<T> hermite_points, std::span<T> hermite_tangents, f32 tension,
                                                         ESplineEnds ends) {
     SplineLayout const cardinal_layout = computeCardinalSplineLayoutFromPoints(static_cast<u32>(points.size()), ends);
-    assert(cardinal_layout.m_section_cnt > 0 && "a cardinal spline needs at least 4 control points");
+    sb_assert(cardinal_layout.m_section_cnt > 0, "a cardinal spline needs at least 4 control points");
 
     [[maybe_unused]] u32 const hermite_point_cnt = computeHermiteSplineLayoutFromSections(cardinal_layout.m_section_cnt).m_point_cnt;
-    assert(hermite_points.size() >= hermite_point_cnt && hermite_tangents.size() >= hermite_point_cnt);
+    sb_assert(hermite_points.size() >= hermite_point_cnt && hermite_tangents.size() >= hermite_point_cnt);
 
     f32 const s = (1.f - tension) / 2.f;
     b8 const clamped = ends == ESplineEnds::CLAMPED;
@@ -310,10 +310,10 @@ sb_inline_constexpr void convertCardinalSplineToHermite(std::span<T const> point
 template <typename T>
 sb_inline_constexpr void convertCardinalSplineToHermite(std::span<T const> points, std::span<HermiteKey<T>> hermite_keys, f32 tension, ESplineEnds ends) {
     SplineLayout const cardinal_layout = computeCardinalSplineLayoutFromPoints(static_cast<u32>(points.size()), ends);
-    assert(cardinal_layout.m_section_cnt > 0 && "a cardinal spline needs at least 4 control points");
+    sb_assert(cardinal_layout.m_section_cnt > 0, "a cardinal spline needs at least 4 control points");
 
     [[maybe_unused]] u32 const hermite_point_cnt = computeHermiteSplineLayoutFromSections(cardinal_layout.m_section_cnt).m_point_cnt;
-    assert(hermite_keys.size() >= hermite_point_cnt);
+    sb_assert(hermite_keys.size() >= hermite_point_cnt);
 
     f32 const s = (1.f - tension) / 2.f;
     b8 const clamped = ends == ESplineEnds::CLAMPED;
@@ -345,7 +345,7 @@ sb_inline_constexpr T evaluateBSplineCurve(std::span<T const, 4> ctrl_points, f3
 template <typename T>
 sb_inline_constexpr T evaluateBSpline(std::span<T const> ctrl_points, ESplineEnds ends, f32 time) {
     SplineLayout const layout = computeBSplineLayoutFromPoints(static_cast<u32>(ctrl_points.size()), ends);
-    assert(layout.m_section_cnt > 0 && "a BSpline needs at least 4 control points");
+    sb_assert(layout.m_section_cnt > 0 && "a BSpline needs at least 4 control points");
 
     SplineTime const spline_time = splitSplineTime(time, layout.m_section_cnt);
     u32 const section = spline_time.m_section;

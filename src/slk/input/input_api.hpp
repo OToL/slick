@@ -1,6 +1,6 @@
 #pragma once
 
-#include <slk/core.hpp>
+#include <slk/base.hpp>
 #include <slk/api.hpp>
 #include <slk/math/vector2.hpp>
 #include "codes.hpp"
@@ -21,6 +21,9 @@ public:
 
     InputApi();
     ~InputApi();
+
+    InputApi& operator = (InputApi const&) = delete;
+    InputApi(InputApi const&) = delete;
 
     b8 initialize();
     b8 shutdown();
@@ -47,6 +50,10 @@ public:
 
     // External input events injection
     void forwardEvent(InputEvent const& evt);
+
+private:
+
+    void processEvents();
 
     struct State;
     State* const m_state = nullptr;

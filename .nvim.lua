@@ -83,6 +83,19 @@ if not WEZTERM then
     return
 end
 
+-- Terminal buffer showing the Alt+F6 launch output, reused across launches.
+-- A scheme-like name stays as is (not made absolute), and the lookup survives re-sourcing this file.
+local RUN_BUF_NAME = 'run://output'
+
+local function find_buf_by_name(name)
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        if vim.api.nvim_buf_get_name(buf) == name then
+            return buf
+        end
+    end
+    return nil
+end
+
 -- Launch active program using the workspace root as current directory
 function LaunchActiveProject(show_term)
     if not vim.g.active_project then
@@ -101,9 +114,30 @@ function LaunchActiveProject(show_term)
 
     -- TODO: args
     if show_term then
-        local height = math.floor(vim.api.nvim_win_get_height(0) / 4)
-        vim.cmd('belowright ' .. height .. 'new')
+        local prev_buf = find_buf_by_name(RUN_BUF_NAME)
+        local win = prev_buf and vim.fn.bufwinid(prev_buf) or -1
+        if win ~= -1 then
+            -- reuse the window still showing the previous run
+            vim.api.nvim_set_current_win(win)
+            vim.cmd('enew')
+        else
+            local height = math.floor(vim.api.nvim_win_get_height(0) / 4)
+            vim.cmd('belowright ' .. height .. 'new')
+        end
+
+        if prev_buf then
+            -- relaunch: stop the previous instance if still running; the name must be free before reuse
+            local job = vim.b[prev_buf].terminal_job_id
+            if job then
+                pcall(vim.fn.jobstop, job)
+            end
+            vim.api.nvim_buf_delete(prev_buf, { force = true })
+        end
+
         vim.fn.jobstart(project_desc.program, { cwd = working_dir, term = true })
+        vim.api.nvim_buf_set_name(0, RUN_BUF_NAME)
+        vim.bo.buflisted = false  -- keep it out of the bufferline and buffer pickers
+        vim.cmd('normal! G')      -- cursor on the last line: the terminal then follows new output
         vim.cmd('wincmd p')
     else
         print(project_desc.program)

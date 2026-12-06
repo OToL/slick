@@ -6,17 +6,18 @@
 #include "app.hpp"
 
 #include <slk/hash.hpp>
+#include <slk/core_api.hpp>
 #include <slk/color.hpp>
 #include <slk/camera.hpp>
 #include <slk/math/utils.hpp>
 #include <slk/math/matrix4.hpp>
 #include <slk/math/graphics.hpp>
-#include <slk/math/ray3.hpp>
-#include <slk/math/plane.hpp>
+#include <slk/math/primitives.hpp>
 #include <slk/math/intersection.hpp>
 #include <slk/input/input_api.hpp>
 #include <slk/input/events.hpp>
 #include <slk/result.hpp>
+#include <slk/diagnostics.hpp>
 
 #include <sokol/sokol_app.h>
 
@@ -57,6 +58,7 @@ struct AppState {
     GridHdl m_grid_hdl;
 
     slk::InputApi m_inputApi;
+    slk::CoreApi m_coreApi;
 
     Timer::time_point m_last_frame_time_point;
     slk::f32 m_last_frame_time_ms;
@@ -98,7 +100,6 @@ void renderDbgWnd(AppState& app_state) {
     // app_state.imgui_wnd_focused = ImGui::IsWindowFocused();
 
     ImGui::Text("Frame Time: %.2f ms", g_app_state.m_last_frame_time_ms);
-
     auto const demos = g_app_state.m_demos.demos();
     auto const curr_demo_id = g_app_state.m_demos.currentId();
     auto const curr_demo_it = std::ranges::find(demos, curr_demo_id, &DemoDesc::m_id);
@@ -340,14 +341,29 @@ void appInitialize() {
     g_app_state.m_last_frame_time_point = std::chrono::high_resolution_clock::now();
     g_app_state.m_last_frame_time_ms = 0.f;
 
-    g_app_state.m_demos.initialize({emptyDemo(), curvesDemo(), boidsDemo()});
-    g_app_state.m_demos.setCurrent(/* EMPTY_DEMO_ID */ BOIDS_DEMO_ID);
+    g_app_state.m_coreApi.initialize({.m_rand_seed = slk::RandSeed{42}, .m_diagnostics = {}});
+    slk::registerApi(&g_app_state.m_coreApi);
 
     g_app_state.m_inputApi.initialize();
     slk::registerApi(&g_app_state.m_inputApi);
 
+    g_app_state.m_demos.initialize({emptyDemo(), curvesDemo(), boidsDemo()});
+    g_app_state.m_demos.setCurrent(/* EMPTY_DEMO_ID */ BOIDS_DEMO_ID);
+
     // debug draw init
     ddInit();
+
+    sb_log_info_lvl(5, "hello {}", 1);
+    sb_log_info("hello {}", 1);
+    sb_log_warning("hello {}", 1);
+    sb_log_error("hello {}", 1);
+
+    sb_assert(true, "{}", 1);
+    sb_warn(true, "{}", 1);
+    sb_verify(true, "{}", 1);
+
+    if (sb_expected(true, "{}", 1)) {}
+    if (sb_expected(false, "{}", 1)) {}
 }
 
 void appUpdate() {
@@ -407,6 +423,10 @@ void appShutdown() {
 
     slk::unregisterApi(&g_app_state.m_inputApi);
     g_app_state.m_inputApi.shutdown();
+
+    slk::unregisterApi(&g_app_state.m_coreApi);
+    g_app_state.m_coreApi.shutdown();
+
     g_app_state.m_demos.shutdown();
 
     imguiDestroy();

@@ -1,7 +1,7 @@
 #if 0
 #include "demo_picking.hpp"
 
-#include <slk/core.hpp>
+#include <slk/base.hpp>
 #include <raylib/raylib.h>
 
 #include <cassert>

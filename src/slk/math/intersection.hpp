@@ -1,6 +1,6 @@
 #pragma once
 
-#include <slk/core.hpp>
+#include <slk/base.hpp>
 #include <slk/features.hpp>
 
 #include "vector3.hpp"

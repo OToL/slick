@@ -3,11 +3,19 @@ add_library(slk
     camera.cpp
     api.cpp
     result.cpp
+    debug.cpp
+    diagnostics.cpp
+    core_api.cpp
     input/input_api.cpp
     math/curves.cpp
     math/math.cpp
+    math/rand.cpp
     math/math_graphics.cpp
     math/intersection.cpp)
+
+target_compile_options(slk PUBLIC 
+    -Wundef-prefix=TARGET_OS_,SB_PLATFORM_
+    -Werror=undef-prefix)
 
 target_compile_options(slk PRIVATE
     -Werror

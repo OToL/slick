@@ -1,9 +1,8 @@
 #pragma once
 
-#include <slk/core.hpp>
+#include <slk/base.hpp>
+#include <slk/diagnostics.hpp>
 #include "math.hpp"
-
-#include <assert.h>
 
 import std;
 
@@ -52,7 +51,7 @@ struct [[nodiscard]] alignas(16) Vector4 {
 
     constexpr Vector4& normalize() {
         auto const length_val = length();
-        assert(length_val != 0 && "normalizing a zero-length vector");
+        sb_assert(length_val != 0, "normalizing a zero-length vector");
         m_x /= length_val;
         m_y /= length_val;
         m_z /= length_val;
@@ -63,7 +62,7 @@ struct [[nodiscard]] alignas(16) Vector4 {
 
     constexpr Vector4 normalized() const {
         auto const length_val = length();
-        assert(length_val != 0 && "normalizing a zero-length vector");
+        sb_assert(length_val != 0, "normalizing a zero-length vector");
         return {
             m_x / length_val,
             m_y / length_val,
@@ -140,7 +139,7 @@ struct [[nodiscard]] alignas(16) Vector4 {
     }
 
     constexpr ScalarType operator[](u32 idx) const {
-        assert(idx < 4 && "index out of range");
+        sb_assert(idx < 4, "index out of range");
         if consteval { // reading m_values while m_x.. are the active union members is not allowed at compile time
             return idx == 0 ? m_x : idx == 1 ? m_y : idx == 2 ? m_z : m_w;
         } else {
@@ -149,7 +148,7 @@ struct [[nodiscard]] alignas(16) Vector4 {
     }
 
     constexpr ScalarType& operator[](u32 idx) {
-        assert(idx < 4 && "index out of range");
+        sb_assert(idx < 4, "index out of range");
         if consteval {
             switch (idx) {
                 case 0: return m_x;

@@ -1,9 +1,8 @@
 #pragma once
 
-#include <slk/core.hpp>
+#include <slk/base.hpp>
+#include <slk/diagnostics.hpp>
 #include "math.hpp"
-
-#include <assert.h>
 
 import std;
 
@@ -46,7 +45,7 @@ struct [[nodiscard]] Vector2 {
 
     constexpr Vector2& normalize() {
         auto const length_val = length();
-        assert(length_val != 0 && "normalizing a zero-length vector");
+        sb_assert(length_val != 0, "normalizing a zero-length vector");
         m_x /= length_val;
         m_y /= length_val;
 
@@ -55,7 +54,7 @@ struct [[nodiscard]] Vector2 {
 
     constexpr Vector2 normalized() const {
         auto const length_val = length();
-        assert(length_val != 0 && "normalizing a zero-length vector");
+        sb_assert(length_val != 0, "normalizing a zero-length vector");
         return {
             m_x / length_val,
             m_y / length_val,
@@ -122,7 +121,8 @@ struct [[nodiscard]] Vector2 {
     }
 
     constexpr ScalarType operator[](u32 idx) const {
-        assert(idx < 2 && "index out of range");
+        sb_assert(false);
+        // sb_assert(idx < 2, "index out of range");
         if consteval { // reading m_values while m_x.. are the active union members is not allowed at compile time
             return idx == 0 ? m_x : m_y;
         } else {
@@ -131,7 +131,7 @@ struct [[nodiscard]] Vector2 {
     }
 
     constexpr ScalarType& operator[](u32 idx) {
-        assert(idx < 2 && "index out of range");
+        sb_assert(idx < 2, "index out of range");
         if consteval {
             switch (idx) {
                 case 0: return m_x;

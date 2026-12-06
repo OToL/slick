@@ -1,8 +1,8 @@
 #pragma once
 
-#include <slk/core.hpp>
-#include "plane.hpp"
-#include "ray3.hpp"
+#include "intersection.hpp"
+#include <slk/base.hpp>
+#include "primitives.hpp"
 #include "utils.hpp"
 
 namespace slk {

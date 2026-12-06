@@ -1,8 +1,9 @@
 #include "camera.hpp"
+
 #include <slk/math/graphics.hpp>
 #include <slk/math/utils.hpp>
 
-#include <cassert>
+import std;
 
 using namespace slk::literals;
 
@@ -172,7 +173,7 @@ Ray3f Camera::rayFromNdc(Vector2f ndc) const {
         };
     }
     else {
-        assert(false);
+        sb_assert(false, "Not implemented");
         Ray3f ray = {};
         return ray;
     }

@@ -1,4 +1,4 @@
-#include <slk/core.hpp>
+#include <slk/base.hpp>
 
 #include "intersection.hpp"
 

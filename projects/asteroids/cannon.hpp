@@ -1,6 +1,6 @@
 #pragma once
 
-#include <slk/core.hpp>
+#include <slk/base.hpp>
 #include <slk/math/vector2.hpp>
 #include "projectile.hpp"
 

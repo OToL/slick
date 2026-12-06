@@ -1,13 +1,15 @@
 #pragma once
 
-#include <assert.h>
+#include "diagnostics.hpp"
 
 namespace slk {
 
 class InputApi;
+class CoreApi;
 
 struct ApiRegistry {
     InputApi* m_input = nullptr;
+    CoreApi* m_core = nullptr;
 };
 
 // TApi declares a registry slot holding a TApi*
@@ -28,7 +30,7 @@ template<RegistryApiType TApi>
 TApi& api() {
 
     ApiRegistry const& reg = details::g_api_registry;
-    assert(reg.*TApi::API_SLOT);
+    sb_assert(reg.*TApi::API_SLOT, "Api not registered");
 
     return *(reg.*TApi::API_SLOT);
 }
@@ -46,9 +48,8 @@ TApi* registerApi(TApi* api_inst) {
 
 template<RegistryApiType TApi>
 TApi* unregisterApi(TApi* api_inst) {
-    if (tryApi<TApi>() != api_inst)
+    if (sb_unexpected(tryApi<TApi>() != api_inst, "The unregistered Api is not the current one"))
     {
-        assert(false);
         return nullptr;
     }
 

@@ -1,6 +1,8 @@
-#include "core.hpp"
+#include "base.hpp"
 
 #define SB_FEATURE_INCLUDE_INLINE SB_FEATURE_ENABLED
+#define SB_FEATURE_DIAGNOSTICS_CHECKS SB_FEATURE_ENABLED
+#define SB_FEATURE_DIAGNOSTICS_LOGS SB_FEATURE_ENABLED
 
 #if sb_feature_enabled(INCLUDE_INLINE)
 #   define sb_inline_hpp(path) path

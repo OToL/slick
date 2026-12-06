@@ -1,9 +1,8 @@
 #pragma once
 
-#include <slk/core.hpp>
+#include <slk/base.hpp>
 #include <slk/features.hpp>
-
-#include <assert.h>
+#include <slk/diagnostics.hpp>
 
 import std;
 
@@ -40,7 +39,7 @@ struct [[nodiscard]] SplineTime {
 
 // Splits a spline time into a section index and a local time, time is clamped to [0, section_cnt]
 constexpr SplineTime splitSplineTime(f32 time, u32 section_cnt) {
-    assert(section_cnt > 0);
+    sb_assert(section_cnt > 0);
 
     f32 const clamped_time = std::clamp(time, 0.f, static_cast<f32>(section_cnt));
     u32 const section = std::min(static_cast<u32>(clamped_time), section_cnt - 1);
@@ -78,7 +77,7 @@ template<typename T> sb_inline_constexpr T evaluateCubicBezierCurve(std::span<T 
 
 // `degree + 1` control points for the 1st section, `degree` more for each extra section
 constexpr SplineLayout computeBezierSplineLayoutFromPoints(u32 degree, u32 point_cnt) {
-    assert(degree > 0);
+    sb_assert(degree > 0);
     if (point_cnt < degree + 1)
         return {};
 
@@ -86,7 +85,7 @@ constexpr SplineLayout computeBezierSplineLayoutFromPoints(u32 degree, u32 point
 }
 
 constexpr SplineLayout computeBezierSplineLayoutFromSections(u32 degree, u32 section_cnt) {
-    assert(degree > 0);
+    sb_assert(degree > 0);
     if (section_cnt == 0)
         return {};
 
