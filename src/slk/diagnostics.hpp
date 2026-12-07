@@ -7,8 +7,6 @@ import std;
 
 namespace slk {
 
-#if sb_feature_enabled(DIAGNOSTICS_CHECKS) || sb_feature_enabled(DIAGNOSTICS_LOGS)
-
 enum class EDiagnostic : u8 {
     ERROR,
     WARNING,
@@ -22,6 +20,8 @@ inline u8 g_max_diagnostic_level = 5;
 using DiagnosticHandler = void (*)(void*, EDiagnostic, u8 level, u32 line, std::string_view file, std::string_view condition, std::string_view msg);
 
 void setDiagnosticHandler(DiagnosticHandler hdl, void* user_data);
+
+#if sb_feature_enabled(DIAGNOSTICS_CHECKS) || sb_feature_enabled(DIAGNOSTICS_LOGS)
 
 namespace details {
 
@@ -41,52 +41,46 @@ namespace details {
 
     void logDiagnostic(DiagnosticCtx const& ctx);
 } // namespace details
-}
-
 #endif
+
+} // namespace slk
 
 #if sb_feature_enabled(DIAGNOSTICS_CHECKS)
 
-#    define sb_assert(cond, ...)                                                                                                                                                                         \
-        !(cond) && []() {                                                                                                                                                                                \
-            slk::details::logDiagnostic(                                                                                                                                                                 \
-                slk::details::DiagnosticCtx{.m_type = slk::EDiagnostic::ERROR, .m_level = slk::DIAGNOSTIC_LEVEL_DEFAULT, .m_loc = std::source_location::current(), .m_cond_str = #cond}, ##__VA_ARGS__); \
-            sb_debugbreak_if_debugging();                                                                                                                                                                \
-            std::exit(-1);                                                                                                                                                                               \
-            return true;                                                                                                                                                                                 \
-        }()
+#    define sb_assert(cond, ...)                                                                                                                     \
+        static_cast<void>(!(cond) && (slk::details::logDiagnostic(slk::details::DiagnosticCtx{.m_type = slk::EDiagnostic::ERROR,                     \
+                                                                                              .m_level = slk::DIAGNOSTIC_LEVEL_DEFAULT,              \
+                                                                                              .m_loc = std::source_location::current(),              \
+                                                                                              .m_cond_str = #cond} __VA_OPT__(, ) __VA_ARGS__),      \
+                                      sb_debugbreak_if_debugging(), std::abort(), true))
 
-#    define sb_warn(cond, ...)                                                                                                                                                                             \
-        !(cond) && []() {                                                                                                                                                                                  \
-            slk::details::logDiagnostic(                                                                                                                                                                   \
-                slk::details::DiagnosticCtx{.m_type = slk::EDiagnostic::WARNING, .m_level = slk::DIAGNOSTIC_LEVEL_DEFAULT, .m_loc = std::source_location::current(), .m_cond_str = #cond}, ##__VA_ARGS__); \
-            sb_debugbreak_if_debugging();                                                                                                                                                                  \
-            return true;                                                                                                                                                                                   \
-        }()
+#    define sb_warn(cond, ...)                                                                                                                       \
+        static_cast<void>(!(cond) && (slk::details::logDiagnostic(slk::details::DiagnosticCtx{.m_type = slk::EDiagnostic::WARNING,                   \
+                                                                                              .m_level = slk::DIAGNOSTIC_LEVEL_DEFAULT,              \
+                                                                                              .m_loc = std::source_location::current(),              \
+                                                                                              .m_cond_str = #cond} __VA_OPT__(, ) __VA_ARGS__),      \
+                                      sb_debugbreak_if_debugging(), true))
 
-#    define sb_verify(cond, ...)                                                                                                                                                                           \
-        !(cond) && []() {                                                                                                                                                                                  \
-            slk::details::logDiagnostic(                                                                                                                                                                   \
-                slk::details::DiagnosticCtx{.m_type = slk::EDiagnostic::WARNING, .m_level = slk::DIAGNOSTIC_LEVEL_DEFAULT, .m_loc = std::source_location::current(), .m_cond_str = #cond}, ##__VA_ARGS__); \
-            sb_debugbreak_if_debugging();                                                                                                                                                                  \
-            return true;                                                                                                                                                                                   \
-        }()
+#    define sb_verify(cond, ...)                                                                                                                     \
+        static_cast<void>(!(cond) && (slk::details::logDiagnostic(slk::details::DiagnosticCtx{.m_type = slk::EDiagnostic::WARNING,                   \
+                                                                                              .m_level = slk::DIAGNOSTIC_LEVEL_DEFAULT,              \
+                                                                                              .m_loc = std::source_location::current(),              \
+                                                                                              .m_cond_str = #cond} __VA_OPT__(, ) __VA_ARGS__),      \
+                                      sb_debugbreak_if_debugging(), true))
 
-#    define sb_expected(cond, ...)                                                                                                                                                                         \
-        (cond) || []() {                                                                                                                                                                                   \
-            slk::details::logDiagnostic(                                                                                                                                                                   \
-                slk::details::DiagnosticCtx{.m_type = slk::EDiagnostic::WARNING, .m_level = slk::DIAGNOSTIC_LEVEL_DEFAULT, .m_loc = std::source_location::current(), .m_cond_str = #cond}, ##__VA_ARGS__); \
-            sb_debugbreak_if_debugging();                                                                                                                                                                  \
-            return false;                                                                                                                                                                                  \
-        }()
+#    define sb_expected(cond, ...)                                                                                                                   \
+        (cond) || (slk::details::logDiagnostic(slk::details::DiagnosticCtx{.m_type = slk::EDiagnostic::WARNING,                                      \
+                                                                           .m_level = slk::DIAGNOSTIC_LEVEL_DEFAULT,                                 \
+                                                                           .m_loc = std::source_location::current(),                                 \
+                                                                           .m_cond_str = #cond} __VA_OPT__(, ) __VA_ARGS__),                         \
+                   sb_debugbreak_if_debugging(), false)
 
-#    define sb_unexpected(cond, ...)                                                                                                                                                                       \
-        (cond) && []() {                                                                                                                                                                                   \
-            slk::details::logDiagnostic(                                                                                                                                                                   \
-                slk::details::DiagnosticCtx{.m_type = slk::EDiagnostic::WARNING, .m_level = slk::DIAGNOSTIC_LEVEL_DEFAULT, .m_loc = std::source_location::current(), .m_cond_str = #cond}, ##__VA_ARGS__); \
-            sb_debugbreak_if_debugging();                                                                                                                                                                  \
-            return false;                                                                                                                                                                                  \
-        }()
+#    define sb_unexpected(cond, ...)                                                                                                                 \
+        (cond) && (slk::details::logDiagnostic(slk::details::DiagnosticCtx{.m_type = slk::EDiagnostic::WARNING,                                      \
+                                                                           .m_level = slk::DIAGNOSTIC_LEVEL_DEFAULT,                                 \
+                                                                           .m_loc = std::source_location::current(),                                 \
+                                                                           .m_cond_str = #cond} __VA_OPT__(, ) __VA_ARGS__),                         \
+                   sb_debugbreak_if_debugging(), true)
 
 #else
 
@@ -104,44 +98,58 @@ namespace details {
 
 #if sb_feature_enabled(DIAGNOSTICS_LOGS)
 
-#    define sb_log_warning(msg, ...)                                                                                                                 \
+#    define sb_logw(msg, ...)                                                                                                                        \
         slk::details::logDiagnostic(slk::details::DiagnosticCtx{.m_type = slk::EDiagnostic::WARNING,                                                 \
                                                                 .m_level = slk::DIAGNOSTIC_LEVEL_DEFAULT,                                            \
                                                                 .m_loc = std::source_location::current(),                                            \
                                                                 .m_cond_str = nullptr},                                                              \
                                     msg, ##__VA_ARGS__)
 
-#    define sb_log_error(msg, ...)                                                                                                                   \
+#    define sb_loge(msg, ...)                                                                                                                        \
         slk::details::logDiagnostic(slk::details::DiagnosticCtx{.m_type = slk::EDiagnostic::ERROR,                                                   \
                                                                 .m_level = slk::DIAGNOSTIC_LEVEL_DEFAULT,                                            \
                                                                 .m_loc = std::source_location::current(),                                            \
                                                                 .m_cond_str = nullptr},                                                              \
                                     msg, ##__VA_ARGS__)
 
-#    define sb_log_info(msg, ...)                                                                                                                    \
+#    define sb_logi(msg, ...)                                                                                                                        \
         slk::details::logDiagnostic(slk::details::DiagnosticCtx{.m_type = slk::EDiagnostic::INFO,                                                    \
                                                                 .m_level = slk::DIAGNOSTIC_LEVEL_DEFAULT,                                            \
                                                                 .m_loc = std::source_location::current(),                                            \
                                                                 .m_cond_str = nullptr},                                                              \
                                     msg, ##__VA_ARGS__)
 
-#    define sb_log_info_lvl(lvl, msg, ...)                                                                                                           \
-        static_assert(lvl <= 5);                                                                                                                     \
-        if (lvl <= slk::g_max_diagnostic_level) {                                                                                                    \
-            slk::details::logDiagnostic(                                                                                                             \
-                slk::details::DiagnosticCtx{                                                                                                         \
-                    .m_type = slk::EDiagnostic::INFO, .m_level = lvl, .m_loc = std::source_location::current(), .m_cond_str = nullptr},              \
-                msg, ##__VA_ARGS__);                                                                                                                 \
-        }
+#    define sb_logv(lvl, msg, ...)                                                                                                                   \
+        do {                                                                                                                                         \
+            static_assert(lvl <= 5);                                                                                                                 \
+            if (lvl <= slk::g_max_diagnostic_level) {                                                                                                \
+                slk::details::logDiagnostic(                                                                                                         \
+                    slk::details::DiagnosticCtx{                                                                                                     \
+                        .m_type = slk::EDiagnostic::INFO, .m_level = lvl, .m_loc = std::source_location::current(), .m_cond_str = nullptr},          \
+                    msg, ##__VA_ARGS__);                                                                                                             \
+            }                                                                                                                                        \
+        } while (false)
+
+#    define sb_log(diag, lvl, msg, ...)                                                                                                              \
+        do {                                                                                                                                         \
+            static_assert(lvl <= 5);                                                                                                                 \
+            if (lvl <= slk::g_max_diagnostic_level) {                                                                                                \
+                slk::details::logDiagnostic(                                                                                                         \
+                    slk::details::DiagnosticCtx{.m_type = diag, .m_level = lvl, .m_loc = std::source_location::current(), .m_cond_str = nullptr},    \
+                    msg, ##__VA_ARGS__);                                                                                                             \
+            }                                                                                                                                        \
+        } while (false)
 
 #else
 
-#    define sb_log_info_lvl(lvl, msg, ...)
+#    define sb_log(diag, lvl, msg, ...)
 
-#    define sb_log_info(msg, ...)
+#    define sb_logv(lvl, msg, ...)
 
-#    define sb_log_warning(msg, ...)
+#    define sb_logi(msg, ...)
 
-#    define sb_log_error(msg, ...)
+#    define sb_logw(msg, ...)
+
+#    define sb_loge(msg, ...)
 
 #endif

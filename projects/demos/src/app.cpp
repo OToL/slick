@@ -353,16 +353,18 @@ void appInitialize() {
     // debug draw init
     ddInit();
 
-    sb_log_info_lvl(5, "hello {}", 1);
-    sb_log_info("hello {}", 1);
-    sb_log_warning("hello {}", 1);
-    sb_log_error("hello {}", 1);
+    slk::i32 var = 1;
+
+    sb_logv(5, "hello {}", 1);
+    sb_logi("hello {}", var);
+    sb_logw("hello {}", 1);
+    sb_loge("hello {}", 1);
 
     sb_assert(true, "{}", 1);
     sb_warn(true, "{}", 1);
     sb_verify(true, "{}", 1);
 
-    if (sb_expected(true, "{}", 1)) {}
+    if (sb_expected(true, "{}", var)) {}
     if (sb_expected(false, "{}", 1)) {}
 }
 

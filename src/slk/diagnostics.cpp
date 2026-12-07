@@ -73,12 +73,21 @@ namespace details {
 
     void logDiagnostic(DiagnosticCtx const& ctx) {
         if (g_diag_handler)
-            (*g_diag_handler)(g_diag_handler_data, ctx.m_type, ctx.m_level, ctx.m_loc.line(), ctx.m_loc.file_name(), {}, {});
+            (*g_diag_handler)(g_diag_handler_data, ctx.m_type, ctx.m_level, ctx.m_loc.line(), ctx.m_loc.file_name(), ctx.m_cond_str, {});
         else
-            std::println("{} | {}:{}", DIAG_STR[std::to_underlying(ctx.m_type)], ctx.m_loc.line(), ctx.m_loc.file_name());
+            std::println("{} | {}:{} | {}", DIAG_STR[std::to_underlying(ctx.m_type)], ctx.m_loc.file_name(), ctx.m_loc.line(), ctx.m_cond_str);
     }
 
 } // namespace details
 } // namespace slk
+
+#else
+
+namespace slk {
+
+void setDiagnosticHandler(DiagnosticHandler, void*) {}
+
+}
+
 
 #endif

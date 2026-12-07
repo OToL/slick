@@ -9,7 +9,7 @@
 #   error "not implemented"
 #endif
 
-#define sb_debugbreak_if_debugging() do{if(slk::isDebuggerPresent()){__builtin_debugtrap();}}while(0)
+#define sb_debugbreak_if_debugging() (slk::isDebuggerPresent()?sb_debugbreak():void())
 
 namespace slk {
 
