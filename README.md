@@ -80,6 +80,7 @@
 ## Backlog
 
 ### Engine
+
 - [ ] Implementation Transform and/or QTransform ... should we include the scale or implement STranform and/or QSTransform
 - [ ] Pass Demo grid `grid_scalar_params` as parameter
 - [ ] Infinite Grid e.g. offset the grid when too far
@@ -89,6 +90,7 @@
 - [ ] Result<>+`Error Enum` from std::expected<>
 
 ### Dev Env
+
 - [ ] Load launch.json only when it has changed
 - [ ] Use rag for extern knowledge
 - [ ] Ignore cmake errors from 3rdparty
